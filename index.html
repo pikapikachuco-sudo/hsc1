@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ক্রিয়ার কাল কুইজ - বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #6d28d9; /* Deep Purple */
+            --secondary-color: #8b5cf6; /* Light Purple */
+            --accent-color: #f59e0b; /* Amber/Gold */
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding-bottom: 50px;
+        }
+
+        /* Sticky Header */
+        .sticky-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            z-index: 1000;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .header-title {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            position: fixed;
+            top: 58px; /* Height of header */
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #e5e7eb;
+            z-index: 999;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 800px;
+            margin: 80px auto 0; /* Space for sticky header */
+            padding: 15px;
+        }
+
+        .hero-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(109, 40, 217, 0.3);
+        }
+
+        .hero-card h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+            transition: transform 0.2s;
+        }
+
+        .question-header {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .q-number {
+            background: #eef2ff;
+            color: var(--primary-color);
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .q-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        @media (min-width: 600px) {
+            .options-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .option-btn {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            padding: 12px 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            background: #f3f4f6;
+            border-color: var(--secondary-color);
+        }
+
+        .option-marker {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #d1d5db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: transparent;
+        }
+
+        /* Correct/Wrong Styles */
+        .option-btn.correct {
+            background: #ecfdf5;
+            border-color: var(--success-color);
+            color: var(--text-main);
+        }
+        .option-btn.correct .option-marker {
+            background: var(--success-color);
+            border-color: var(--success-color);
+            color: white;
+        }
+        .option-btn.correct::after {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 15px;
+            color: var(--success-color);
+        }
+
+        .option-btn.wrong {
+            background: #fef2f2;
+            border-color: var(--error-color);
+        }
+        .option-btn.wrong .option-marker {
+            background: var(--error-color);
+            border-color: var(--error-color);
+            color: white;
+        }
+        .option-btn.wrong::after {
+            content: '\f00d';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 15px;
+            color: var(--error-color);
+        }
+
+        .option-btn.disabled {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        /* Explanation Box */
+        .explanation {
+            margin-top: 15px;
+            background: #fffbeb;
+            border-left: 4px solid var(--accent-color);
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        .explanation.show {
+            display: block;
+        }
+        .exp-header {
+            color: #b45309;
+            font-weight: 700;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+        .modal-card {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 25px rgba(0,0,0,0.2);
+            transform: scale(0.8);
+            transition: transform 0.3s;
+        }
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+
+        .result-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--success-color) var(--percent, 0%), #e5e7eb 0);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .result-circle::before {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+        }
+        .result-score {
+            position: relative;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .restart-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 10px rgba(109, 40, 217, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sticky-header">
+        <div class="header-title">
+            <i class="fas fa-university"></i>
+            <span>Admission Quiz</span>
+        </div>
+        <div class="score-badge">
+            <span id="headerScore">0</span> / <span id="headerTotal">0</span>
+        </div>
+    </div>
+    
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="container">
+        <div class="hero-card">
+            <h1>ক্রিয়ার কাল: মাস্টার কুইজ</h1>
+            <p>বিশ্ববিদ্যালয় ভর্তি প্রস্তুতির সেরা অনুশীলন</p>
+        </div>
+
+        <div id="quizContent"></div>
+    </div>
+
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal-card">
+            <h2 style="margin-bottom: 10px;">কুইজ সম্পন্ন! 🎉</h2>
+            <p id="resultText" style="color: #6b7280; margin-bottom: 20px;"></p>
+            
+            <div class="result-circle" id="resultCircle">
+                <div class="result-score" id="finalPercent">0%</div>
+            </div>
+
+            <div style="display: flex; justify-content: space-around; margin-bottom: 20px;">
+                <div style="text-align: center;">
+                    <div style="font-size: 0.9rem; color: #6b7280;">সঠিক</div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--success-color);" id="finalCorrect">0</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 0.9rem; color: #6b7280;">ভুল</div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--error-color);" id="finalWrong">0</div>
+                </div>
+            </div>
+
+            <button class="restart-btn" onclick="resetQuiz()">
+                <i class="fas fa-redo"></i> আবার চেষ্টা করুন
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // আপনার অরিজিনাল ৫০টি প্রশ্ন
+        const questions = [
+            {
+                question: "'এবার আমি পরীক্ষায় উত্তীর্ণ হয়েছি।' - বাক্যটির ক্রিয়াপদ কোন কালের?",
+                options: ["সাধারণ বর্তমান", "পুরাঘটিত বর্তমান", "সাধারণ অতীত", "ঘটমান বর্তমান"],
+                correct: 1,
+                explanation: "যে ক্রিয়া কিছু আগে সম্পন্ন হয়েছে কিন্তু তার ফল এখনো বর্তমান রয়েছে, তাকে পুরাঘটিত বর্তমান কাল বলে। 'হয়েছি' = কাজ শেষ + ফল বর্তমান।"
+            },
+            {
+                question: "'শৈশবে আম কুড়াতে আনন্দ পেতাম।' - উক্ত বাক্যটি কোন অতীত কাল?",
+                options: ["সাধারণ অতীত", "পুরাঘটিত অতীত", "নিত্যবৃত্ত অতীত", "ঘটমান অতীত"],
+                correct: 2,
+                explanation: "অতীতে অভ্যস্ততা বা নিয়মিত অভ্যাস বোঝালে নিত্যবৃত্ত অতীত হয়। 'পেতাম' (তাম প্রত্যয়) নিয়মিত অভ্যাস বোঝাচ্ছে।"
+            },
+            {
+                question: "'হাসান বই পড়ছে।' - কোন বর্তমান কালের উদাহরণ?",
+                options: ["পুরাঘটিত বর্তমান", "সাধারণ বর্তমান", "নিত্যবৃত্ত বর্তমান", "ঘটমান বর্তমান"],
+                correct: 3,
+                explanation: "কাজটি বর্তমানে চলছে এবং এখনো শেষ হয়নি। তাই এটি ঘটমান বর্তমান।"
+            },
+            {
+                question: "নিচের কোনটি নিত্যবৃত্ত বর্তমান কালের উদাহরণ?",
+                options: ["মা খেতে ডেকেছেন", "ছেলেরা ফুটবল খেলছে", "আমি ইংরেজি পড়া শেষ করেছি", "আমি রোজ বিদ্যালয়ে পড়তে যাই"],
+                correct: 3,
+                explanation: "'রোজ' শব্দটি নিয়মিত অভ্যাস বোঝাচ্ছে, যা নিত্যবৃত্ত বর্তমান কালের লক্ষণ।"
+            },
+            {
+                question: "'আমরা রাজশাহী গিয়েছিলাম।' - কোন কালের উদাহরণ?",
+                options: ["ঘটমান অতীত", "নিত্যবৃত্ত অতীত", "সাধারণ অতীত", "পুরাঘটিত অতীত"],
+                correct: 3,
+                explanation: "অনেক আগে সম্পন্ন হওয়া কাজ বোঝালে পুরাঘটিত অতীত হয়। 'গিয়েছিলাম' (ছিলাম প্রত্যয়) এটি নির্দেশ করে।"
+            },
+            {
+                question: "'সে পড়ছিল।' - বাক্যের ক্রিয়াটি কোন কালের?",
+                options: ["সাধারণ অতীত", "পুরাঘটিত বর্তমান", "ঘটমান অতীত", "পুরাঘটিত অতীত"],
+                correct: 2,
+                explanation: "অতীতে কাজটি চলছিল (Continuous in Past) বোঝাচ্ছে, তাই এটি ঘটমান অতীত।"
+            },
+            {
+                question: "'দুই আর দুইয়ে চার হয়।' - কোন কালের উদাহরণ?",
+                options: ["ঘটমান বর্তমান", "নিত্যবৃত্ত বর্তমান", "পুরাঘটিত বর্তমান", "সাধারণ ভবিষ্যৎ"],
+                correct: 1,
+                explanation: "চিরন্তন সত্য বা গাণিতিক সত্য প্রকাশে সর্বদা নিত্যবৃত্ত বর্তমান কাল ব্যবহৃত হয়।"
+            },
+            {
+                question: "'আমি হব সকাল বেলার পাখি।' - কোন ভবিষ্যৎ কালের উদাহরণ?",
+                options: ["সাধারণ ভবিষ্যৎ", "নিত্যবৃত্ত ভবিষ্যৎ", "ঘটমান ভবিষ্যৎ", "পুরাঘটিত ভবিষ্যৎ"],
+                correct: 0,
+                explanation: "ভবিষ্যতে সাধারণভাবে কিছু ঘটার ইচ্ছা বা সম্ভাবনা বোঝালে সাধারণ ভবিষ্যৎ হয়।"
+            },
+            {
+                question: "নিচের কোনটি পুরাঘটিত অতীতের উদাহরণ?",
+                options: ["বেড়াতে গেলে সে খুশি হতো", "বোধ হয় রানা এ কথা বলে থাকবে", "খোকা স্কুলে গিয়েছিল", "মা শিশুকে খাওয়াচ্ছিলেন"],
+                correct: 2,
+                explanation: "'গিয়েছিল' = অনেক আগে সম্পন্ন হওয়া কাজ (পুরাঘটিত অতীত)।"
+            },
+            {
+                question: "'তিনি প্রতিদিন এখানে আসতেন।' - এ বাক্যে 'আসতেন' ক্রিয়াটি কোন কালের?",
+                options: ["ঘটমান ভবিষ্যৎ", "পুরাঘটিত অতীত", "ঘটমান অতীত", "নিত্যবৃত্ত অতীত"],
+                correct: 3,
+                explanation: "'প্রতিদিন আসতেন' দ্বারা অতীতের নিয়মিত অভ্যাস বোঝানো হয়েছে, তাই এটি নিত্যবৃত্ত অতীত।"
+            },
+            {
+                question: "কোনটি ঘটমান ভবিষ্যৎ কালের উদাহরণ?",
+                options: ["শীঘ্রই বৃষ্টি আসবে", "আমি কাল ঢাকা যাব", "সুমন হয়তো তখন দেখতে থাকবে", "তুমি হয়তো বলে থাকবে"],
+                correct: 2,
+                explanation: "ভবিষ্যতে কাজটি চলতে থাকবে (Continuous Future) বোঝাচ্ছে। 'দেখতে থাকবে' = ঘটমান ভবিষ্যৎ।"
+            },
+            {
+                question: "'বুকের রক্তে লিখেছি একটি নাম, বাংলাদেশ।' - বাক্যের ক্রিয়াটি কোন কালের?",
+                options: ["সাধারণ অতীত", "পুরাঘটিত বর্তমান", "নিত্যবৃত্ত বর্তমান", "পুরাঘটিত অতীত"],
+                correct: 1,
+                explanation: "লেখা শেষ হয়েছে, কিন্তু তার রেশ বা ফল এখনো বিদ্যমান। তাই পুরাঘটিত বর্তমান।"
+            },
+            {
+                question: "নিচের কোন বাক্যে ঘটনা অতীতের, কিন্তু ক্রিয়ার কাল সাধারণ বর্তমান কালের?",
+                options: ["আমি গত বছর পরীক্ষা দিয়েছি", "সবাই যেন সভায় হাজির থাকে", "গত বছর তিনি একুশে পদক পান", "পরের সপ্তাহে আমরা বাড়ি যাচ্ছি"],
+                correct: 2,
+                explanation: "এটি কালের বিশিষ্ট প্রয়োগ (ঐতিহাসিক বর্তমান)। অতীতের ঘটনাকে জীবন্ত করতে বর্তমান কাল ব্যবহার করা হয়েছে।"
+            },
+            {
+                question: "'চিন্তা করো না, কালই আসছি।' - কোন কালের উদাহরণ?",
+                options: ["ঘটমান বর্তমান", "সাধারণ ভবিষ্যৎ", "আসন্ন ভবিষ্যৎ", "পুরাঘটিত বর্তমান"],
+                correct: 2,
+                explanation: "নিকট ভবিষ্যতে নিশ্চিত ঘটনা বোঝাতে বর্তমান কালের ব্যবহারকে আসন্ন ভবিষ্যৎ বলে।"
+            },
+            {
+                question: "'এক্ষণে জানলাম, পানিতেও বিষ আছে।' - এটি কোন কালের উদাহরণ?",
+                options: ["সাধারণ অতীত", "পুরাঘটিত বর্তমান", "নিত্যবৃত্ত অতীত", "ঘটমান বর্তমান"],
+                correct: 0,
+                explanation: "'জানলাম' (লাম প্রত্যয়) সাধারণ অতীত কাল। যদিও 'এক্ষণে' আছে, তবুও ক্রিয়ার রূপ অনুযায়ী এটি সাধারণ অতীত।"
+            },
+            {
+                question: "'তুমি হয়তো আমাকে এ কথা বলে থাকবে।' - এটি কোন কালের উদাহরণ?",
+                options: ["সাধারণ ভবিষ্যৎ", "পুরাঘটিত ভবিষ্যৎ", "ঘটমান ভবিষ্যৎ", "পুরাঘটিত বর্তমান"],
+                correct: 1,
+                explanation: "অতীতের ঘটনায় সন্দেহ প্রকাশ করতে যখন ভবিষ্যৎ কালের রূপ ব্যবহার হয়, তাকে পুরাঘটিত ভবিষ্যৎ বলে।"
+            },
+            {
+                question: "নিচের কোনটি সাধারণ অতীত কালের উদাহরণ?",
+                options: ["পড়ালাম", "পড়াতাম", "পড়িয়েছিলাম", "পড়িয়েছি"],
+                correct: 0,
+                explanation: "'পড়ালাম' = সাধারণ অতীত। 'পড়াতাম' = নিত্যবৃত্ত, 'পড়িয়েছিলাম' = পুরাঘটিত অতীত, 'পড়িয়েছি' = পুরাঘটিত বর্তমান।"
+            },
+            {
+                question: "'১৯৭১ সালে বাংলাদেশ স্বাধীন হয়।' - এটি কোন কালের উদাহরণ?",
+                options: ["সাধারণ অতীত", "পুরাঘটিত অতীত", "নিত্যবৃত্ত বর্তমান", "সাধারণ বর্তমান"],
+                correct: 2,
+                explanation: "ঐতিহাসিক সত্য প্রকাশে নিত্যবৃত্ত বর্তমান কাল ব্যবহৃত হয়।"
+            },
+            {
+                question: "'মিথ্যা কথা বলো না।' - এটি কোন ভাবের উদাহরণ?",
+                options: ["নির্দেশক", "বর্তমান অনুজ্ঞা", "ভবিষ্যৎ অনুজ্ঞা", "সাপেক্ষ"],
+                correct: 1,
+                explanation: "বর্তমান সময়ে নিষেধ বা আদেশ বোঝালে বর্তমান অনুজ্ঞা হয়।"
+            },
+            {
+                question: "'কাল তুমি শহরে যেয়ো।' - এটি কোন কাল?",
+                options: ["বর্তমান অনুজ্ঞা", "ভবিষ্যৎ অনুজ্ঞা", "সাধারণ ভবিষ্যৎ", "আসন্ন ভবিষ্যৎ"],
+                correct: 1,
+                explanation: "ভবিষ্যৎ সময়ের জন্য আদেশ বা উপদেশ বোঝালে ভবিষ্যৎ অনুজ্ঞা হয়। 'যেয়ো' ভবিষ্যৎ নির্দেশক।"
+            },
+            {
+                question: "নিচের কোন বাক্যে নিত্যবৃত্ত অতীত কালের বিশিষ্ট প্রয়োগ হয়েছে?",
+                options: ["বাবা প্রতিদিন বাজার করতেন", "আজ যদি সুমন আসত, কেমন মজা হতো", "আমি তখন খেলতাম", "সে রোজ স্কুলে যেত"],
+                correct: 1,
+                explanation: "এখানে 'আসত' দ্বারা অতীতের অভ্যাস না বুঝিয়ে 'কামনা বা ইচ্ছা' বোঝানো হয়েছে, যা নিত্যবৃত্ত অতীতের বিশিষ্ট প্রয়োগ।"
+            },
+            {
+                question: "'সকালে সূর্য ওঠে।' - এটি কোন কালের উদাহরণ?",
+                options: ["ঘটমান বর্তমান", "সাধারণ বর্তমান", "পুরাঘটিত বর্তমান", "নিত্যবৃত্ত বর্তমান"],
+                correct: 3,
+                explanation: "প্রাকৃতিক নিয়ম বা চিরন্তন সত্য বোঝালে নিত্যবৃত্ত বর্তমান হয়।"
+            },
+            {
+                question: "'আমি তার সঙ্গে কথা কয়েছি।' - কোন কালের উদাহরণ?",
+                options: ["সাধারণ অতীত", "পুরাঘটিত অতীত", "ঘটমান বর্তমান", "পুরাঘটিত বর্তমান"],
+                correct: 3,
+                explanation: "'কয়েছি' = বলেছি। কাজ শেষ, ফল বর্তমান। তাই পুরাঘটিত বর্তমান।"
+            },
+            {
+                question: "'কাল সন্ধ্যায় বৃষ্টি পড়ছিল।' - এটি কোন কাল?",
+                options: ["সাধারণ অতীত", "পুরাঘটিত অতীত", "ঘটমান অতীত", "নিত্যবৃত্ত অতীত"],
+                correct: 2,
+                explanation: "অতীতে একটি নির্দিষ্ট সময়ে বৃষ্টি পড়ার কাজ চলছিল, তাই এটি ঘটমান অতীত।"
+            },
+            {
+                question: "'আমাকে তুমি রক্ষা করো, প্রভু।' - এটি কোন ভাবের উদাহরণ?",
+                options: ["নির্দেশক", "আকাঙ্ক্ষা", "বর্তমান অনুজ্ঞা", "সাপেক্ষ"],
+                correct: 2,
+                explanation: "প্রার্থনা বোঝালে অনুজ্ঞা ভাব হয়। যেহেতু এখনই রক্ষা করার প্রার্থনা, তাই বর্তমান অনুজ্ঞা।"
+            },
+            {
+                question: "'সে যেন ভালো থাকে।' - এটি কোন ভাবের উদাহরণ?",
+                options: ["অনুজ্ঞা", "সাপেক্ষ", "নির্দেশক", "আকাঙ্ক্ষা"],
+                correct: 3,
+                explanation: "এখানে বক্তার মনের ইচ্ছা বা আকাঙ্ক্ষা প্রকাশ পেয়েছে।"
+            },
+            {
+                question: "'আমি যদি রাজা হতাম।' - এটি কোন ভাবের উদাহরণ?",
+                options: ["নির্দেশক", "আকাঙ্ক্ষা", "সাপেক্ষ", "অনুজ্ঞা"],
+                correct: 2,
+                explanation: "'যদি' থাকার কারণে এটি শর্তসাপেক্ষ বা সাপেক্ষ ভাব।"
+            },
+            {
+                question: "ক্রিয়ার কাল কয় প্রকার?",
+                options: ["দুই", "তিন", "চার", "পাঁচ"],
+                correct: 1,
+                explanation: "ক্রিয়ার কাল প্রধানত ৩ প্রকার: বর্তমান, অতীত ও ভবিষ্যৎ।"
+            },
+            {
+                question: "বর্তমান কাল কয় প্রকার?",
+                options: ["দুই", "তিন", "চার", "পাঁচ"],
+                correct: 2,
+                explanation: "বর্তমান কাল ৪ প্রকার: সাধারণ/নিত্যবৃত্ত, ঘটমান, পুরাঘটিত এবং বর্তমান অনুজ্ঞা।"
+            },
+            {
+                question: "'ছেলেরা এখনো ফুটবল খেলছে।' - এটি কোন কালের উদাহরণ?",
+                options: ["সাধারণ বর্তমান", "পুরাঘটিত বর্তমান", "নিত্যবৃত্ত বর্তমান", "ঘটমান বর্তমান"],
+                correct: 3,
+                explanation: "'এখনো খেলছে' মানে কাজ বর্তমানে চলমান। তাই ঘটমান বর্তমান।"
+            },
+            {
+                question: "'আমি খেলা দেখে এলাম।' - কোন অতীত কালের উদাহরণ?",
+                options: ["পুরাঘটিত অতীত", "সাধারণ অতীত", "ঘটমান অতীত", "পুরাঘটিত বর্তমান"],
+                correct: 1,
+                explanation: "'এলাম' (লাম প্রত্যয়) সাধারণ অতীত নির্দেশ করে। কাজটি সাধারণভাবেই শেষ হয়েছে।"
+            },
+            {
+                question: "'তোমরা যা খুশি কর, আমি বিদায় হলাম।' - এখানে সাধারণ অতীতের কোন বিশিষ্ট প্রয়োগ হয়েছে?",
+                options: ["ঐতিহাসিক বর্তমান", "বিশেষ ইচ্ছা প্রকাশ", "পুরাঘটিত বর্তমানের স্থলে", "কামনা প্রকাশ"],
+                correct: 1,
+                explanation: "এখানে 'হলাম' দ্বারা বক্তার দৃঢ় ইচ্ছা বা সংকল্প প্রকাশ পেয়েছে।"
+            },
+            {
+                question: "'প্রদীপ নিভে গেল।' - এটি কোন কালের উদাহরণ?",
+                options: ["পুরাঘটিত অতীত", "নিত্যবৃত্ত অতীত", "ঘটমান অতীত", "সাধারণ অতীত"],
+                correct: 3,
+                explanation: "সাধারণভাবে অতীতে ঘটা কাজ। 'গেল' সাধারণ অতীত।"
+            },
+            {
+                question: "'আমরা তখন রোজ সকালে নদীতীরে ভ্রমণ করতাম।' - কোন কাল?",
+                options: ["সাধারণ অতীত", "পুরাঘটিত অতীত", "নিত্যবৃত্ত অতীত", "ঘটমান অতীত"],
+                correct: 2,
+                explanation: "'রোজ সকালে ভ্রমণ করতাম' - অতীতের নিয়মিত অভ্যাস। তাই নিত্যবৃত্ত অতীত।"
+            },
+            {
+                question: "'রিতা ঘুমাচ্ছিল।' - এটি কোন কালের উদাহরণ?",
+                options: ["সাধারণ অতীত", "নিত্যবৃত্ত অতীত", "পুরাঘটিত অতীত", "ঘটমান অতীত"],
+                correct: 3,
+                explanation: "অতীতে ঘুমের কাজটি চলছিল। তাই ঘটমান অতীত।"
+            },
+            {
+                question: "'সেবার তাকে সুস্থই দেখেছিলাম।' - কোন কালের উদাহরণ?",
+                options: ["সাধারণ অতীত", "পুরাঘটিত অতীত", "ঘটমান অতীত", "নিত্যবৃত্ত অতীত"],
+                correct: 1,
+                explanation: "'সেবার' + 'দেখেছিলাম' = অনেক আগের ঘটনা। তাই পুরাঘটিত অতীত।"
+            },
+            {
+                question: "'শীঘ্রই বৃষ্টি আসবে।' - কোন কালের উদাহরণ?",
+                options: ["ঘটমান ভবিষ্যৎ", "পুরাঘটিত ভবিষ্যৎ", "সাধারণ ভবিষ্যৎ", "ভবিষ্যৎ অনুজ্ঞা"],
+                correct: 2,
+                explanation: "ভবিষ্যতে সাধারণভাবে ঘটবে। তাই সাধারণ ভবিষ্যৎ।"
+            },
+            {
+                question: "'মনীষা দৌড়াতে থাকবে।' - এটি কোন কালের উদাহরণ?",
+                options: ["সাধারণ ভবিষ্যৎ", "পুরাঘটিত ভবিষ্যৎ", "ভবিষ্যৎ অনুজ্ঞা", "ঘটমান ভবিষ্যৎ"],
+                correct: 3,
+                explanation: "ভবিষ্যতে কাজটি চলতে থাকবে। তাই ঘটমান ভবিষ্যৎ।"
+            },
+            {
+                question: "'দাদা এতক্ষণ হয়তো স্টেশনে পৌঁছে থাকবেন।' - কোন কাল?",
+                options: ["সাধারণ ভবিষ্যৎ", "ঘটমান ভবিষ্যৎ", "পুরাঘটিত ভবিষ্যৎ", "পুরাঘটিত বর্তমান"],
+                correct: 2,
+                explanation: "অতীতের ঘটনা নিয়ে সন্দেহ প্রকাশে 'পুরাঘটিত ভবিষ্যৎ' ব্যবহৃত হয়।"
+            },
+            {
+                question: "'কখনও মিথ্যা কথা বলো না।' - এটি কোন কাল?",
+                options: ["বর্তমান অনুজ্ঞা", "সাধারণ ভবিষ্যৎ", "ভবিষ্যৎ অনুজ্ঞা", "নিত্যবৃত্ত বর্তমান"],
+                correct: 2,
+                explanation: "'কখনও' (ভবিষ্যৎ) + 'বলো না' (নিষেধ/উপদেশ) = ভবিষ্যৎ অনুজ্ঞা।"
+            },
+            {
+                question: "'চিন্তা করো না, কালই আসছি।' - এই বাক্যে কোন কালের বিশিষ্ট প্রয়োগ আছে?",
+                options: ["ঐতিহাসিক বর্তমান", "আসন্ন ভবিষ্যৎ", "পুরাঘটিত বর্তমান", "ঘটমান বর্তমান"],
+                correct: 1,
+                explanation: "নিশ্চয়তা বোঝাতে ঘটমান বর্তমানের ব্যবহারকে 'আসন্ন ভবিষ্যৎ' বলে।"
+            },
+            {
+                question: "'এক্ষণে জানলাম, কুসুমে কীট আছে।' - এটি কোন কাল?",
+                options: ["পুরাঘটিত বর্তমান", "সাধারণ অতীত", "নিত্যবৃত্ত অতীত", "সাধারণ বর্তমান"],
+                correct: 1,
+                explanation: "'জানলাম' সাধারণ অতীত কাল। যদিও 'এক্ষণে' শব্দটি আছে।"
+            },
+            {
+                question: "কোন ক্ষেত্রে পরোক্ষ উক্তির ক্রিয়ার কাল অপরিবর্তিত থাকে?",
+                options: ["প্রশ্ন জিজ্ঞাসায়", "অনুজ্ঞা ভাবে", "আবেগ প্রকাশে", "চিরন্তন সত্যে"],
+                correct: 3,
+                explanation: "চিরন্তন সত্যের ক্ষেত্রে ন্যারেশন বা উক্তি পরিবর্তনে কাল পরিবর্তন হয় না।"
+            },
+            {
+                question: "'গত বছর তিনি একুশে পদক পান।' - এখানে কোন কালের বিশিষ্ট প্রয়োগ আছে?",
+                options: ["আসন্ন ভবিষ্যৎ", "ঐতিহাসিক বর্তমান", "পুরাঘটিত বর্তমান", "সাপেক্ষ ভাব"],
+                correct: 1,
+                explanation: "অতীতের ঘটনাকে বর্তমানে বর্ণনা করা হয়েছে, একে ঐতিহাসিক বর্তমান বলে।"
+            },
+            {
+                question: "'সবাই যেন সভায় হাজির থাকে।' - এটি কোন ভাবের উদাহরণ?",
+                options: ["নির্দেশক", "আকাঙ্ক্ষা", "অনুজ্ঞা", "সাপেক্ষ"],
+                correct: 1,
+                explanation: "'যেন' দ্বারা ইচ্ছা বা আকাঙ্ক্ষা প্রকাশ পেয়েছে।"
+            },
+            {
+                question: "'যদি বৃষ্টি হয়, আমি যাব না।' - এটি কোন ভাবের উদাহরণ?",
+                options: ["নির্দেশক", "আকাঙ্ক্ষা", "অনুজ্ঞা", "সাপেক্ষ"],
+                correct: 3,
+                explanation: "যাওয়া না যাওয়া বৃষ্টির ওপর নির্ভরশীল (শর্ত), তাই সাপেক্ষ ভাব।"
+            },
+            {
+                question: "'রোহান লিখুক।' - এটি কোন ভাবের উদাহরণ?",
+                options: ["বর্তমান অনুজ্ঞা", "আকাঙ্ক্ষা", "নির্দেশক", "সাপেক্ষ"],
+                correct: 0,
+                explanation: "নামপুরুষে (Third Person) আদেশ বা অনুমতি অর্থে বর্তমান অনুজ্ঞা।"
+            },
+            {
+                question: "'আমি যদি পাখি হতাম!' - এটি কোন ভাবের উদাহরণ?",
+                options: ["নির্দেশক", "আকাঙ্ক্ষা", "সাপেক্ষ", "অনুজ্ঞা"],
+                correct: 2,
+                explanation: "অসম্ভব কল্পনা বা শর্ত বোঝালে সাপেক্ষ ভাব হয়।"
+            },
+            {
+                question: "'তুমি পড়লে পাস করবে।' - এটি কোন ভাবের উদাহরণ?",
+                options: ["নির্দেশক", "আকাঙ্ক্ষা", "সাপেক্ষ", "অনুজ্ঞা"],
+                correct: 2,
+                explanation: "পাস করা পড়ার ওপর নির্ভরশীল, তাই সাপেক্ষ।"
+            },
+            {
+                question: "'তোমার মঙ্গল হোক।' - এটি কোন ভাবের উদাহরণ?",
+                options: ["অনুজ্ঞা", "নির্দেশক", "আকাঙ্ক্ষা", "সাপেক্ষ"],
+                correct: 2,
+                explanation: "আশীর্বাদ বা প্রার্থনা বোঝালে আকাঙ্ক্ষা ভাব হয়।"
+            },
+            {
+                question: "'১৯৫২ সালে ভাষা আন্দোলন সংগঠিত হয়।' - এটি কোন কাল?",
+                options: ["সাধারণ অতীত", "পুরাঘটিত অতীত", "নিত্যবৃত্ত বর্তমান", "পুরাঘটিত বর্তমান"],
+                correct: 2,
+                explanation: "ঐতিহাসিক সত্য ঘটনা সর্বদা নিত্যবৃত্ত বর্তমান কালে লেখা হয়।"
+            }
+        ];
+
+        let currentAnswers = {};
+        let correctCount = 0;
+        let wrongCount = 0;
+
+        function initQuiz() {
+            const container = document.getElementById('quizContent');
+            container.innerHTML = '';
+            document.getElementById('headerTotal').innerText = questions.length;
+            updateScore();
+
+            questions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `q-card-${idx}`;
+
+                // Options HTML
+                const letters = ['ক', 'খ', 'গ', 'ঘ'];
+                let optionsHtml = q.options.map((opt, optIdx) => `
+                    <div class="option-btn" onclick="checkAnswer(${idx}, ${optIdx}, this)">
+                        <div class="option-marker">${letters[optIdx]}</div>
+                        <span>${opt}</span>
+                    </div>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="question-header">
+                        <div class="q-number">${idx + 1}</div>
+                        <div class="q-text">${q.question}</div>
+                    </div>
+                    <div class="options-grid">
+                        ${optionsHtml}
+                    </div>
+                    <div class="explanation" id="exp-${idx}">
+                        <div class="exp-header"><i class="fas fa-lightbulb"></i> ব্যাখ্যা:</div>
+                        <p>${q.explanation}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function checkAnswer(qIdx, optIdx, btn) {
+            if (currentAnswers[qIdx] !== undefined) return;
+
+            currentAnswers[qIdx] = optIdx;
+            const correctOpt = questions[qIdx].correct;
+            const card = document.getElementById(`q-card-${qIdx}`);
+            const buttons = card.querySelectorAll('.option-btn');
+
+            buttons.forEach(b => b.classList.add('disabled'));
+
+            if (optIdx === correctOpt) {
+                btn.classList.add('correct');
+                correctCount++;
+            } else {
+                btn.classList.add('wrong');
+                buttons[correctOpt].classList.add('correct');
+                wrongCount++;
+            }
+
+            document.getElementById(`exp-${qIdx}`).classList.add('show');
+            updateScore();
+            checkCompletion();
+        }
+
+        function updateScore() {
+            document.getElementById('headerScore').innerText = correctCount;
+            const progress = ((correctCount + wrongCount) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        }
+
+        function checkCompletion() {
+            if ((correctCount + wrongCount) === questions.length) {
+                setTimeout(showResult, 1000);
+            }
+        }
+
+        function showResult() {
+            const percent = Math.round((correctCount / questions.length) * 100);
+            const modal = document.getElementById('resultModal');
+            
+            document.getElementById('finalPercent').innerText = `${percent}%`;
+            document.getElementById('resultCircle').style.setProperty('--percent', `${percent}%`);
+            document.getElementById('finalCorrect').innerText = correctCount;
+            document.getElementById('finalWrong').innerText = wrongCount;
+
+            let msg = '';
+            if (percent >= 80) msg = "অসাধারণ! তুমি বিশ্ববিদ্যালয়ে ভর্তির জন্য প্রস্তুত! 🎓";
+            else if (percent >= 60) msg = "ভালো করেছ! তবে আরেকটু চর্চা দরকার। 👍";
+            else msg = "হাল ছেড়ো না! বেশি বেশি অনুশীলন করো। 💪";
+            
+            document.getElementById('resultText').innerText = msg;
+            modal.classList.add('active');
+
+            if (percent >= 50) {
+                triggerConfetti();
+            }
+        }
+
+        function triggerConfetti() {
+            const end = Date.now() + 3000;
+            const colors = ['#6d28d9', '#f59e0b', '#10b981'];
+
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: colors
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        function resetQuiz() {
+            currentAnswers = {};
+            correctCount = 0;
+            wrongCount = 0;
+            document.getElementById('resultModal').classList.remove('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            initQuiz();
+        }
+
+        // Start
+        initQuiz();
+
+    </script>
+</body>
+</html>
